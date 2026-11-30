@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ovo Saudável: teste de estudo sobre doenças de poedeiras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#FBF7EF;--ink:#2A1F17;--yolk:#F2B134;--brick:#A8452A;--alt:#F1E8D8;--ok:#2F6B3A;--okbg:#E4F1E3;--badbg:#F8E1DA;--line:#DCCFB8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:'Nunito Sans',system-ui,sans-serif;font-size:18px;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+h1,h2,h3{font-family:'Domine',Georgia,serif;line-height:1.2;margin:0 0 .4em}
+h1{font-size:2.1rem} h2{font-size:1.3rem} h3{font-size:1.05rem}
+.tag{display:inline-block;background:var(--yolk);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:99px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:18px}
+.muted{color:#6b5a4b;font-size:.95rem}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--brick);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--brick);border:2px solid var(--brick)}
+.btn.sm{padding:7px 14px;font-size:.9rem}
+.opt{display:block;width:100%;text-align:left;background:var(--cream);border:2px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--yolk)}
+.opt.sel{border-color:var(--brick);background:#FFF3DA}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--brick)}
+.opt:disabled{cursor:default}
+.ctx{background:var(--alt);border-left:5px solid var(--yolk);border-radius:8px;padding:12px 16px;margin:14px 0}
+.ctx b{font-family:'Domine',serif}
+.fb{margin-top:14px;padding:14px;border-radius:10px;background:var(--alt)}
+.fb .ask{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hide{display:none}
+.eggs{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 4px}
+.egg{width:14px;height:18px;border:2px solid var(--line);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#fff}
+.egg.on{background:var(--yolk);border-color:#c98f1d}
+.egg.cur{border-color:var(--brick)}
+.themes{list-style:none;padding:0;margin:0}
+.themes li{padding:9px 0;border-bottom:1px solid var(--line)}
+.big{font-family:'Domine',serif;font-size:3rem;color:var(--brick)}
+.topic{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+a{color:var(--brick)} ul.rev{padding-left:1.1em} ul.rev li{margin:.6em 0}
+.hint{margin:10px 0;padding:10px 14px;background:#FFF8E6;border:1px dashed var(--yolk);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">Avicultura de Postura · UFAPE</span>
+  <h1>Ovo Saudável</h1>
+  <p class="muted">Um teste de estudo sobre as principais doenças de poedeiras comerciais. Cada questão traz um boxe "Antes de responder" com o conteúdo essencial.</p>
+
+  <div id="start" class="card">
+    <h2>Como funciona</h2>
+    <ul style="padding-left:1.1em;margin-top:0">
+      <li>São <b id="nq"></b> questões em 4 temas, em cerca de 30 minutos.</li>
+      <li>Leia o boxe, escolha uma alternativa e confirme. Se travar, abra a dica, que não custa nada.</li>
+      <li>A explicação vem depois da resposta e traz uma pergunta para você fazer diante de situações parecidas.</li>
+      <li>Cada acerto enche um ovinho. Não há nota nem ranking.</li>
+      <li>No fim, você recebe leituras e pontos de revisão ligados às questões que errou.</li>
+      <li>Nada que você responde é enviado ou guardado.</li>
+    </ul>
+    <h3 style="margin-top:16px">Os temas</h3>
+    <ul class="themes" id="themes"></ul>
+    <p><button class="btn" id="go">Começar o teste</button></p>
+  </div>
+
+  <div id="quiz" class="card hide">
+    <div class="row"><span class="tag" id="qtopic"></span><span class="muted" id="qcount"></span></div>
+    <div class="eggs" id="eggs"></div>
+    <div class="ctx" id="ctx"></div>
+    <h2 id="qtext"></h2>
+    <div id="opts"></div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn ghost sm" id="hintb">Ver dica</button>
+      <button class="btn" id="confirm" disabled>Confirmar resposta</button>
+    </div>
+    <div id="hint" class="hint hide"></div>
+    <div id="fb" class="fb hide"></div>
+    <div style="margin-top:16px;text-align:right"><button class="btn hide" id="next">Próxima</button></div>
+  </div>
+
+  <div id="end" class="card hide">
+    <div class="muted">Seu resultado</div>
+    <div class="big" id="score"></div>
+    <div class="eggs" id="eggs2"></div>
+    <p id="msg"></p>
+    <h2>Por tema</h2>
+    <div id="bytopic"></div>
+    <h2 style="margin-top:22px">Para revisar e ler</h2>
+    <ul class="rev" id="review"></ul>
+    <button class="btn" id="again" style="margin-top:12px">Tentar de novo</button>
+  </div>
+</div>
+
+<script>
+var TH=["Biosseguridade e vigilância sanitária","Doenças virais","Doenças bacterianas e fúngicas","Parasitas e distúrbios nutricionais"];
+var RD={
+ pnsa:{t:"Programa Nacional de Sanidade Avícola (PNSA), Mapa",u:"https://www.gov.br/agricultura/pt-br/assuntos/sanidade-animal-e-vegetal/saude-animal/programas-de-saude-animal/pnsa"},
+ informe:{t:"Informe Conjunto nº 10 sobre influenza aviária (Ministério da Saúde, out/2026)",u:"https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/i/influenza-aviaria/informes-tecnicos/informe-conjunto-no-10-influenza-aviaria.pdf"},
+ monte:{t:"Emergência zoossanitária em Montenegro (RS), primeiro foco comercial",u:"https://www.folhape.com.br/noticias/ministerio-declara-emergencia-zoossanitaria-em-montenegro-apos-foco-de/411736/"},
+ oito:{t:"Prazo de 28 dias para retomar o status de livre",u:"https://www.folhape.com.br/noticias/favaro-pais-pode-retomar-status-de-livre-de-gripe-aviaria-se-nao/412147/"},
+ ms:{t:"Mycoplasma synoviae e perdas de postura (BMC Veterinary Research)",u:"https://link.springer.com/10.1186/s12917-018-1758-8"},
+ eaa:{t:"Anormalidades do ápice da casca causadas por M. synoviae (Avian Pathology)",u:"https://informahealthcare.com/doi/full/10.1080/03079450802662772"},
+ micot:{t:"Aflatoxina, fumonisina e adsorvente em poedeiras (Rev. Bras. Ciência Avícola)",u:"https://scielo.br/j/rbca/a/W6k8Y6TwNPRFh5hPnkzJ9Sn/?lang=en"},
+ clf:{t:"Cage layer fatigue (Universidade de Kentucky)",u:"https://poultry.extension.org/articles/poultry-health/common-poultry-diseases/cage-layer-fatigue/"},
+ ca:{t:"Hipocalcemia, osteoporose e fadiga da gaiola (Manual Merck Veterinário)",u:"https://www.merckvetmanual.com/poultry/disorders-of-the-reproductive-system/hypocalcemia,-sudden-death,-osteoporosis,-or-cage-layer-fatigue-poultry"}
+};
+var Q=[
+// Tema 0
+{h:0,x:"Biosseguridade é o conjunto de medidas e procedimentos que reduzem a exposição das aves a agentes causadores de doença. Ela vale durante todo o alojamento e também no intervalo entre lotes, da entrada de pessoas e veículos até o manejo de resíduos.",q:"Uma granja vacina muito bem, mas deixa visitantes entrarem sem registro e sem troca de roupa. O que dá para concluir?",a:["Está protegida, porque a vacinação cobre todos os agentes","A vacina não substitui as barreiras: sem controle de acesso, agentes que ela não cobre podem entrar","Só o vazio sanitário entre lotes importa","Não há problema se o visitante for veterinário"],c:1,d:"Pense em quantos agentes de doença existem e em quantos têm vacina.",e:"Vacinação é uma das peças. Muitos agentes importantes não têm vacina eficaz, e a vacina também não impede a entrada de patógenos. Por isso biosseguridade combina acesso, pessoas, água, ração, pragas, resíduos e contingência.",k:"Que agentes essa medida realmente impede, e quais ficam descobertos?",rv:"Reveja os 8 grupos de medidas de biosseguridade."},
+{h:0,x:"Os grupos de medidas são: controle de acesso (cercas, pedilúvios, rodolúvios, registro de visitantes, vestiário), manejo sanitário das aves (origem segura, quarentena, vacinação, monitoramento, descarte de mortas), controle de pessoas e equipamentos, ração e água, vetores e pragas, limpeza e desinfecção, manejo de resíduos e plano de contingência.",q:"Qual dessas medidas pertence ao controle de acesso?",a:["Pedilúvios e rodolúvios com desinfetante na entrada","Cloração da água dos bebedouros","Compostagem de aves mortas","Rotação de anticoccidianos"],c:0,d:"Qual delas barra o que vem de fora na porteira?",e:"Pedilúvio e rodolúvio desinfetam botas e rodas na entrada. A cloração é da água, a compostagem é de resíduos e a rotação de anticoccidianos é de controle de parasitas.",k:"Esta medida protege a entrada, o interior ou a saída da granja?",rv:"Reveja os grupos de biosseguridade."},
+{h:0,x:"Pessoas, calçados, caixas e ferramentas podem carregar microrganismos de um galpão para outro. Esses objetos e superfícies contaminados são chamados fômites. Por isso a granja usa EPIs, higieniza equipamentos e controla o acesso aos galpões.",q:"Por que se proíbe a entrada de funcionários que trabalham em outras granjas?",a:["Para evitar conflito trabalhista","Porque podem levar patógenos de um plantel a outro","Porque já são imunes","Porque não conhecem o manejo da ração"],c:1,d:"Pense em fômites.",e:"Pessoas funcionam como vetores mecânicos. Sem troca de roupa e banho, patógenos de uma granja podem chegar à outra.",k:"Quem ou o que se movimenta entre áreas limpas e sujas?",rv:"Reveja o conceito de fômite e controle de pessoas."},
+{h:0,x:"O PNSA, do Ministério da Agricultura (Mapa), regulamenta a produção avícola e a vigilância epidemiológica e sanitária das principais doenças aviárias: Newcastle, influenza aviária, salmoneloses (S. Gallinarum, S. Pullorum, S. Enteritidis e S. Typhimurium) e micoplasmoses (M. gallisepticum, M. synoviae e M. meleagridis).",q:"Qual conjunto está entre as doenças de vigilância do PNSA?",a:["Newcastle, influenza aviária, salmoneloses e micoplasmoses","Coccidiose, aspergilose e bouba aviária","Gumboro, coriza infecciosa e colibacilose","Fadiga da gaiola, fígado gorduroso e ectoparasitas"],c:0,d:"São doenças de impacto sanitário e comercial.",e:"Essas doenças têm vigilância oficial por causa do impacto sanitário, da transmissão vertical e do comércio. As outras opções incluem doenças importantes, mas não o núcleo do programa citado.",k:"Esta doença é de vigilância oficial ou de manejo da própria granja?",rv:"Veja a página do PNSA.",r:["pnsa"]},
+{h:0,x:"A influenza aviária de alta patogenicidade (IAAP, H5N1) é doença de notificação obrigatória imediata. No Brasil, o vírus circulava em aves silvestres e de subsistência desde 2023, mas o sistema comercial só foi atingido em 2025.",q:"Qual foi o primeiro foco de IAAP em granja comercial no Brasil?",a:["Matrizeiro em Montenegro (RS), em maio de 2025","Granja de postura em Ipumirim (SC), em 2023","Zoológico de Sapucaia do Sul (RS), em 2021","Aves silvestres no Pará, em 2024"],c:0,d:"Foi no Rio Grande do Sul, na região metropolitana de Porto Alegre.",e:"O foco em Montenegro foi o primeiro no sistema comercial, e o Ministério declarou emergência zoossanitária no município por 60 dias. A suspeita em Ipumirim (SC) foi investigada e descartada.",k:"O foco é em ave comercial, silvestre ou de subsistência? Isso muda o status do país?",rv:"Releia a cronologia da IAAP no Brasil.",r:["monte","informe"]},
+{h:0,x:"Depois de um foco comercial, o país elimina as aves, desinfeta a granja e cumpre um período sanitário. O ministro da Agricultura afirmou que, sem novos casos, o prazo para voltar ao status de livre é de 28 dias, contados após a desinfecção completa. Em seguida, o encerramento é notificado à OMSA.",q:"O que representam os 28 dias do período sanitário após um foco?",a:["O tempo de incubação do vírus","O prazo depois da desinfecção completa, sem novos casos, para encerrar o foco e retomar o status","A duração da imunidade da vacina","O tempo que o ovo pode ser vendido"],c:1,d:"Está ligado a desinfecção e ausência de novos casos.",e:"Cumprido o prazo sem novos casos, o país comunica à OMSA o encerramento do foco e recupera o status de livre na avicultura comercial. Casos em aves silvestres ou de subsistência, por si sós, não afetam esse status.",k:"Quando o relógio começa a contar, e o que o interrompe?",rv:"Revise a diferença entre foco comercial e casos em aves silvestres.",r:["oito"]},
+{h:0,x:"Notificar rápido é uma das maiores armas contra doenças de controle oficial. A suspeita de IAAP deve ser comunicada imediatamente ao serviço veterinário oficial, e a granja deve restringir a movimentação de aves, ovos, pessoas e veículos até a definição do caso.",q:"Você suspeita de IAAP em um galpão de postura. Qual a primeira atitude correta?",a:["Esperar três dias para ver se melhora","Notificar imediatamente o serviço veterinário oficial e restringir a movimentação","Vender os ovos rapidamente para reduzir o prejuízo","Tratar com antibiótico e observar"],c:1,d:"Doença de notificação obrigatória.",e:"Esperar ou movimentar ovos e aves espalha o vírus e prejudica toda a cadeia. Antibiótico não age contra vírus.",k:"Esta doença é de notificação obrigatória? Quem eu preciso avisar primeiro?",rv:"Reveja doenças de notificação obrigatória."},
+// Tema 1
+{h:1,x:"Doença de Newcastle: causada por vírus da família Paramyxoviridae, transmitido por contato direto e aerossóis. Há formas nervosa, respiratória e digestiva, com paralisia, torcicolo, dificuldade respiratória e diarreia verde. Não há tratamento, apenas suporte. A prevenção é vacinação obrigatória e controle do trânsito de aves.",q:"Paralisia, torcicolo, dificuldade respiratória e diarreia esverdeada em um lote. Qual a principal suspeita?",a:["Doença de Marek","Doença de Newcastle","Coccidiose por Eimeria tenella","Fadiga da gaiola"],c:1,d:"Há formas nervosa, respiratória e digestiva.",e:"Os sinais nervosos, respiratórios e digestivos juntos apontam para Newcastle. É doença de vigilância oficial, e antibiótico não resolve.",k:"Os sinais afetam mais de um sistema ao mesmo tempo? Há doença viral de notificação obrigatória entre as suspeitas?",rv:"Reveja as três formas de Newcastle."},
+{h:1,x:"Bronquite infecciosa (BI): causada por um Gammacoronavirus, transmitido por inalação, ingestão, aerossol, fezes ou fômites. Provoca espirros, tosse, estertores e corrimento nasal, além de ovos deformados e baixa eclodibilidade. Não tem tratamento. Prevenção: vacinação e controle ambiental.",q:"Um lote vacinado tem tosse, estertores e, depois, ovos deformados. Qual doença viral entra na lista de suspeitas?",a:["Bronquite infecciosa","Bouba aviária","Doença de Marek","Pulorose"],c:0,d:"O vírus ataca o trato respiratório e o oviduto.",e:"A BI afeta o trato respiratório e o oviduto. Mesmo em lotes vacinados, o vírus pode circular. A biosseguridade e o programa vacinal adequado reduzem o risco.",k:"Os sinais respiratórios vieram antes dos problemas nos ovos? Qual a situação vacinal do lote?",rv:"Reveja os sinais respiratórios e reprodutivos da BI."},
+{h:1,x:"Doença de Marek: causada por herpesvírus, transmitida por contato direto e aerossóis. Provoca paralisia de pernas e asas e tumores em órgãos internos. Não tem tratamento. A vacinação deve ser feita no primeiro dia de vida.",q:"Qual é a medida central contra a doença de Marek?",a:["Antibiótico na água nos primeiros dias","Vacinação no primeiro dia de vida","Troca de cama semanal","Adsorvente de micotoxinas"],c:1,d:"O momento da vacina é parte da resposta.",e:"Marek não tem tratamento. Vacinar no primeiro dia permite que a ave tenha imunidade antes de ser exposta ao vírus.",k:"Existe tratamento? Se não, qual é a janela para prevenir?",rv:"Reveja doenças sem tratamento específico."},
+{h:1,x:"Gumboro (doença infecciosa da bolsa): causada por um birnavírus, transmitida por via aérea, digestiva e ocular. Causa anorexia, penas arrepiadas, tremores, prostração e diarreia aquosa esbranquiçada, e principalmente imunossupressão. Prevenção: vacinação e limpeza.",q:"Por que a Gumboro favorece outras doenças no lote?",a:["Porque causa imunossupressão","Porque destrói a casca do ovo","Porque aumenta o consumo de água","Porque é uma doença bacteriana"],c:0,d:"O que acontece com a defesa da ave?",e:"A ave imunossuprimida fica vulnerável a outros agentes e pode responder pior às vacinas.",k:"Esta doença fragiliza a defesa e abre porta para outras?",rv:"Reveja o conceito de imunossupressão."},
+{h:1,x:"Laringotraqueíte infecciosa (LTI): causada por herpesvírus, transmitida por inalação, ingestão, aerossol, fezes ou fômites. Provoca tosse, secreção nasal sanguinolenta, lesões e hemorragia na traqueia, com mortalidade elevada. Sem tratamento específico: vacinação e higiene rigorosa.",q:"Qual descrição combina com a LTI?",a:["Herpesvírus com tosse, secreção sanguinolenta e lesões na traqueia, com mortalidade elevada","Bactéria com diarreia branca em pintinhos","Fungo com nódulos nos sacos aéreos","Protozoário com lesões nos cecos"],c:0,d:"Pense em sangue e traqueia.",e:"O sangue na secreção e as lesões traqueais distinguem a LTI de outras doenças respiratórias.",k:"Há sangue? Em qual órgão estão as lesões?",rv:"Reveja o quadro clínico da LTI."},
+{h:1,x:"Bouba aviária: causada por Avipoxvirus e transmitida por contato, objetos contaminados e vetores mecânicos como mosquitos. A forma cutânea (seca) causa crostas em crista, barbela, olhos e bico, geralmente sem mortalidade, mas com queda de postura. A forma diftérica (úmida) forma lesões amareladas na boca, faringe e laringe e pode matar por obstrução.",q:"Qual forma da bouba pode levar à morte por obstrução das vias respiratórias?",a:["Forma cutânea (seca)","Forma diftérica (úmida)","As duas, sempre","Nenhuma"],c:1,d:"Onde ficam as lesões da forma úmida?",e:"A forma diftérica obstrui boca, faringe e laringe. A cutânea incomoda e reduz a postura, mas raramente mata. Controle de mosquitos entra na prevenção.",k:"As lesões estão na pele ou nas mucosas das vias aéreas?",rv:"Reveja as duas formas da bouba."},
+// Tema 2
+{h:2,x:"Micoplasmoses: transmissão vertical (pelo ovo) e horizontal, por via aérea. Causam corrimento nasal, inchaço ocular e queda de postura. Existe tratamento com antibióticos (como tilmicosina, tilosina e enrofloxacina), mas o foco é prevenir com vacinação, limpeza e matrizes livres.",q:"Qual afirmação sobre micoplasmoses em poedeiras está correta?",a:["Só há transmissão horizontal","Há transmissão vertical e horizontal, e o tratamento com antibióticos não substitui a prevenção","Só afetam machos","Não causam queda de postura"],c:1,d:"Vertical vem da matriz; horizontal é entre aves.",e:"Como a transmissão pode vir da matriz, o controle começa na origem das aves. O antibiótico alivia, mas não elimina a necessidade de prevenção.",k:"De onde veio a infecção: do ovo ou do ambiente?",rv:"Reveja transmissão vertical e horizontal.",r:["ms"]},
+{h:2,x:"O Mycoplasma synoviae costuma causar infecção subclínica. Estudos associam o agente a anormalidades do ápice da casca: superfície rugosa, afinamento e translucidez na ponta do ovo, com mais trincas. Em infecção experimental, a postura caiu cerca de 11% e os ovos com ápice anormal chegaram a 24,5%.",q:"Ovos com a ponta rugosa, fina e translúcida e mais trincas. Qual agente tem associação com esse achado?",a:["Mycoplasma synoviae","Eimeria maxima","Aspergillus fumigatus","Salmonella Pullorum"],c:0,d:"É um micoplasma.",e:"Em lotes de poedeiras, a infecção por M. synoviae pode aparecer só na casca. Por isso vale investigar com PCR, cultura e sorologia, e rever a origem das aves.",k:"A casca está fina por causa nutricional ou há sinal de agente infeccioso?",rv:"Reveja anormalidades do ápice da casca.",r:["ms","eaa"]},
+{h:2,x:"Colibacilose (E. coli): bactéria oportunista que causa sinusite, traqueíte, pneumonia, aerossaculite e septicemia, atingindo coração, fígado e cavidade abdominal. Costuma surgir quando há falhas de higiene, estresse ou doença prévia. Prevenção: higiene e controle da qualidade da água.",q:"Qual descrição combina com a colibacilose?",a:["Bactéria oportunista com aerossaculite e septicemia, favorecida por higiene e água ruins","Vírus que causa tumores","Fungo transmitido por esporos","Deficiência de cálcio"],c:0,d:"O adjetivo oportunista ajuda.",e:"A E. coli aproveita falhas de manejo. Corrigir a causa de base (higiene, água, doenças respiratórias) é parte do tratamento.",k:"O que enfraqueceu a ave antes da infecção bacteriana?",rv:"Reveja o conceito de patógeno oportunista."},
+{h:2,x:"Pulorose (Salmonella Pullorum): transmissão vertical e horizontal. Pintinhos têm letargia, penas arrepiadas, diarreia branca pegajosa e alta mortalidade nas primeiras semanas. Adultos costumam ser assintomáticos e portadores. Sem tratamento eficaz em larga escala: elimina-se as aves portadoras e controla-se rigorosamente a biosseguridade.",q:"Qual afirmação sobre a pulorose está correta?",a:["Em adultos é sempre grave e fácil de reconhecer","Pintinhos têm diarreia branca pegajosa, enquanto adultos podem ser portadores silenciosos","Tem tratamento eficaz em larga escala","Só ocorre em aves silvestres"],c:1,d:"Portador assintomático é a chave.",e:"Como adultos disseminam sem sinais, o controle depende de matrizes livres, testes sorológicos e eliminação das aves positivas.",k:"Como identificar portadores se eles não adoecem?",rv:"Reveja portadores assintomáticos e transmissão vertical."},
+{h:2,x:"Coriza infecciosa: causada por Avibacterium paragallinarum, transmitida por contato e ambiente contaminado. Inchaço de face e olhos, secreção nasal serosa que evolui para mucopurulenta, espirros, perda de apetite e queda acentuada de postura. Antibióticos controlam infecções secundárias, mas não eliminam totalmente a bactéria.",q:"Qual conjunto de sinais é típico da coriza infecciosa?",a:["Inchaço de face e olhos, secreção nasal, espirros e queda acentuada de postura","Paralisia de pernas e tumores","Diarreia sanguinolenta e anemia","Ossos frágeis e fraturas"],c:0,d:"Pense em cabeça inchada e olhos fechados.",e:"O inchaço facial com secreção nasal é característico. O diagnóstico é clínico e laboratorial (isolamento em suabe traqueal ou exsudato).",k:"Os sinais são só respiratórios ou há inchaço facial?",rv:"Reveja o quadro clínico da coriza."},
+{h:2,x:"Aspergilose: causada por fungos Aspergillus, por inalação de esporos de cama úmida, ração mofada ou ventilação contaminada. Não passa diretamente de ave para ave. Provoca problemas respiratórios crônicos, letargia e perda de peso, e na necropsia há nódulos amarelados em pulmões e sacos aéreos. Em lotes comerciais não há tratamento eficaz.",q:"Qual afirmação sobre a aspergilose está correta?",a:["É transmitida diretamente de ave para ave","Resulta da inalação de esporos de cama úmida, ração mofada e ventilação contaminada","Tem tratamento eficaz em lotes comerciais","Afeta principalmente o oviduto"],c:1,d:"Qual ambiente favorece fungos?",e:"Sem contágio direto, o controle é ambiental: cama e ração secas, ventilação eficiente e eliminação das fontes de esporos.",k:"A causa está no ambiente ou na ave?",rv:"Reveja as fontes de esporos."},
+{h:2,x:"Micotoxinas são produzidas por fungos como Aspergillus, Penicillium e Fusarium. Aflatoxinas: fígado e imunidade. Ocratoxinas: rins e pior conversão alimentar. Zearalenona: sistema reprodutivo. Fumonisinas: efeito neurotóxico e menor absorção de nutrientes. Na postura há queda de produção, casca pior e mudança na cor da gema.",q:"Qual micotoxina está associada a danos renais?",a:["Aflatoxina","Ocratoxina","Zearalenona","Fumonisina"],c:1,d:"Começa com O.",e:"Ocratoxina atinge os rins. Associe cada micotoxina ao seu órgão-alvo para raciocinar rápido diante de lesões na necropsia.",k:"Qual órgão está lesado? Que toxina tem esse alvo?",rv:"Reveja os alvos de cada micotoxina.",r:["micot"]},
+{h:2,x:"Não há tratamento específico para micotoxicose. Retira-se a ração contaminada e dá-se suporte ao fígado e aos rins. Adsorventes (argilas, leveduras, aluminosilicatos) ajudam, mas a base é prevenir: armazenamento seco e ventilado, conservantes, rotação de estoque e controle de qualidade, com análises laboratoriais (HPLC, ELISA).",q:"Qual conjunto de medidas previne melhor as micotoxicoses?",a:["Armazenamento seco e ventilado, controle de qualidade da ração e adsorventes","Apenas aumentar a energia da dieta","Vacinar contra Newcastle","Reduzir a luz do galpão"],c:0,d:"Prevenir na origem, complementar com adsorvente.",e:"O adsorvente não substitui a gestão do milho e da ração. A prevenção é por qualidade do insumo e armazenamento.",k:"O adsorvente é a única barreira ou a última?",rv:"Reveja armazenamento e controle de qualidade.",r:["micot"]},
+// Tema 3
+{h:3,x:"Coccidiose: causada por protozoários Eimeria. E. tenella afeta os cecos e causa diarreia sanguinolenta. E. maxima afeta o intestino delgado e prejudica a absorção. E. acervulina causa lesões mais leves e piora a conversão.",q:"Qual espécie causa diarreia sanguinolenta por lesão nos cecos?",a:["Eimeria tenella","Eimeria acervulina","Eimeria maxima","Todas igualmente"],c:0,d:"Tenella é cecal.",e:"A localização da lesão define o quadro: ceco (sangue), intestino delgado (má absorção) ou lesão leve com perda de conversão.",k:"Onde está a lesão: ceco, delgado ou duodeno?",rv:"Reveja as três espécies principais."},
+{h:3,x:"O diagnóstico da coccidiose é feito por exame de fezes (oocistoscopia) e histopatologia. A prevenção usa vacina com cepas atenuadas e anticoccidianos na ração (ionóforos como monensina e lasalocida, e sintéticos como toltrazuril e diclazuril), em rotação para evitar resistência. Cama seca e menos estresse e superlotação reduzem a pressão.",q:"Como a coccidiose é diagnosticada e prevenida na rotina?",a:["Oocistoscopia nas fezes e necropsia; vacina atenuada, anticoccidianos em rotação e cama seca","Pela cor da casca","Por antibiograma","Com a vacina contra Gumboro"],c:0,d:"Oocistos aparecem nas fezes.",e:"Rotacionar anticoccidianos reduz o risco de resistência. Controlar a umidade da cama reduz a esporulação dos oocistos.",k:"Há oocistos nas fezes? A cama está seca?",rv:"Reveja anticoccidianos e rotação."},
+{h:3,x:"Ectoparasitas: o ácaro vermelho (Dermanyssus gallinae) se esconde em frestas durante o dia e suga sangue das aves à noite, podendo causar anemia severa. O ácaro das penas (Ornithonyssus sylviarum) vive o tempo todo no corpo da ave. Há coceira, crostas, queda de penas e queda de postura.",q:"Por que o ácaro vermelho é difícil de detectar de dia?",a:["Porque vive dentro do ovo","Porque se esconde em frestas do galpão e suga sangue à noite","Porque só vive no intestino","Porque só aparece no inverno"],c:1,d:"Hábito noturno.",e:"Inspecione frestas, ninhos e poleiros, de preferência à noite ou com armadilhas. Infestações intensas causam palidez, queda de postura e ovos manchados de sangue.",k:"Onde o parasita passa o dia e em que horário se alimenta?",rv:"Reveja diferenças entre Dermanyssus e Ornithonyssus."},
+{h:3,x:"Síndrome da fadiga da gaiola: osteoporose causada por deficiência de cálcio e fósforo (e, em aves mais velhas, também de vitamina D3). Na alta postura, o cálcio é retirado do osso medular para formar a casca. Se a dieta não repõe, os ossos ficam frágeis, com fraturas espontâneas, aves agachadas e dificuldade de levantar.",q:"Qual afirmação sobre a síndrome da fadiga da gaiola está correta?",a:["Osteoporose ligada a deficiência de cálcio, fósforo ou vitamina D, com risco de fraturas","Causada por vírus","Resolve-se com antibiótico","Afeta apenas pintinhos"],c:0,d:"Ela é a osteoporose das poedeiras.",e:"Cálcio em partículas grandes (calcário, casca de ostra) e equilíbrio de P e vitamina D3 ajudam a prevenir. Também importa a apanha cuidadosa.",k:"Os ossos estão frágeis? A dieta repõe o cálcio retirado pela casca?",rv:"Reveja o osso medular e a demanda de cálcio.",r:["clf","ca"]},
+{h:3,x:"Casca fina pode ter causa nutricional (deficiência de cálcio ou de vitamina D) e também causa infecciosa (como bronquite infecciosa e micoplasmas) ou de ambiente (calor e estresse). Na deficiência nutricional, a correção é feita na dieta.",q:"Poedeiras com casca fina. Qual hipótese nutricional investigar primeiro?",a:["Deficiência de cálcio e vitamina D","Excesso de colina","Falta de ventilação","Excesso de luz"],c:0,d:"Casca é carbonato de cálcio.",e:"Comece pela dieta, mas mantenha a hipótese infecciosa aberta se houver sinais respiratórios ou ovos deformados.",k:"Há sinais respiratórios junto com a casca fina?",rv:"Reveja causas de casca fina.",r:["ca"]},
+{h:3,x:"Síndrome hemorrágica do fígado gorduroso: ligada a excesso de energia na dieta e baixos níveis de colina, metionina e vitamina B12. Causa hemorragias hepáticas e morte súbita, geralmente em aves gordas e em alta postura. Prevenção: balancear a ração e controlar o peso.",q:"Quais fatores estão associados à síndrome hemorrágica do fígado gorduroso?",a:["Excesso de energia, baixo nível de colina, metionina e vitamina B12","Deficiência de cálcio","Contaminação apenas por aflatoxina","Infecção por herpesvírus"],c:0,d:"Pense na dieta e no peso das aves.",e:"Fígado aumentado, claro e com hemorragias em ave gorda e em alta postura é típico. A prevenção é balanceamento da ração e controle do peso corporal.",k:"Qual é o peso do lote e como está a densidade energética da ração?",rv:"Reveja nutrientes lipotrópicos (colina, metionina, B12)."}
+];
+var order=[],i=0,hits=0,miss=[],S={},sel=null,done=false;
+var $=function(id){return document.getElementById(id)};
+function shuffle(a){for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=a[k];a[k]=a[j];a[j]=t}return a}
+$("nq").textContent=Q.length;
+var cnt=[0,0,0,0];Q.forEach(function(q){cnt[q.h]++});
+$("themes").innerHTML=TH.map(function(t,k){return "<li><b>Tema "+(k+1)+":</b> "+t+" ("+cnt[k]+" questões)</li>"}).join("");
+function eggsHtml(el,cur){var h="";for(var k=0;k<Q.length;k++){h+="<span class='egg"+(k<hits?" on":"")+"'></span>"}$(el).innerHTML=h}
+function start(){
+ order=Q.map(function(_,k){return k}).sort(function(a,b){return Q[a].h-Q[b].h});
+ // dentro de cada tema, ordem embaralhada
+ var out=[];for(var t=0;t<4;t++){out=out.concat(shuffle(order.filter(function(k){return Q[k].h===t})))}
+ order=out;i=0;hits=0;miss=[];S={};
+ $("start").classList.add("hide");$("end").classList.add("hide");$("quiz").classList.remove("hide");show()}
+function show(){
+ var q=Q[order[i]];sel=null;done=false;
+ $("qtopic").textContent="Tema "+(q.h+1)+": "+TH[q.h];
+ $("qcount").textContent="Questão "+(i+1)+" de "+Q.length;
+ eggsHtml("eggs");
+ $("ctx").innerHTML="<b>Antes de responder.</b> "+q.x;
+ $("qtext").textContent=q.q;
+ $("fb").classList.add("hide");$("next").classList.add("hide");$("hint").classList.add("hide");
+ $("hintb").classList.remove("hide");$("hintb").textContent="Ver dica";
+ $("confirm").disabled=true;$("confirm").classList.remove("hide");
+ $("opts").innerHTML="";
+ shuffle(q.a.map(function(t,k){return {t:t,ok:k===q.c}})).forEach(function(o){
+  var b=document.createElement("button");b.className="opt";b.textContent=o.t;b.dataset.ok=o.ok?"1":"0";
+  b.onclick=function(){if(done)return;[].forEach.call($("opts").children,function(x){x.classList.remove("sel")});b.classList.add("sel");sel=b;$("confirm").disabled=false};
+  $("opts").appendChild(b)});
+}
+$("hintb").onclick=function(){var q=Q[order[i]];$("hint").innerHTML="<b>Dica:</b> "+q.d;$("hint").classList.remove("hide");this.classList.add("hide")};
+$("confirm").onclick=function(){
+ if(!sel||done)return;done=true;var q=Q[order[i]];var ok=sel.dataset.ok==="1";
+ [].forEach.call($("opts").children,function(b){b.disabled=true;if(b.dataset.ok==="1")b.classList.add("right")});
+ if(!ok){sel.classList.remove("sel");sel.classList.add("wrong");miss.push(q)}else hits++;
+ var t=S[q.h]||(S[q.h]={a:0,n:0});t.n++;if(ok)t.a++;
+ eggsHtml("eggs");
+ $("fb").innerHTML="<b>"+(ok?"Isso mesmo.":"Quase.")+"</b> "+q.e+"<div class='ask'><b>Pergunta para levar:</b> "+q.k+"</div>";
+ $("fb").classList.remove("hide");
+ $("confirm").classList.add("hide");$("hintb").classList.add("hide");
+ var n=$("next");n.textContent=(i===Q.length-1)?"Ver resultado":"Próxima";n.classList.remove("hide");n.focus();
+};
+$("next").onclick=function(){i++;if(i>=Q.length)finish();else show()};
+function finish(){
+ $("quiz").classList.add("hide");$("end").classList.remove("hide");
+ $("score").textContent=hits+" de "+Q.length+" ovinhos";eggsHtml("eggs2");
+ var p=hits/Q.length;
+ $("msg").textContent=p>=.85?"Excelente domínio. Tente de novo para fixar os detalhes e as perguntas para levar.":p>=.6?"Bom caminho. Os pontos abaixo merecem uma segunda leitura antes da atividade avaliativa.":"Releia os boxes e as explicações com calma e tente outra vez. Cada tentativa embaralha a ordem das alternativas.";
+ var h="";for(var t=0;t<4;t++){var s=S[t]||{a:0,n:0};h+="<div class='topic'><span>"+TH[t]+"</span><b>"+s.a+"/"+s.n+"</b></div>"}
+ $("bytopic").innerHTML=h;
+ var r=$("review");r.innerHTML="";
+ if(!miss.length){r.innerHTML="<li>Você acertou tudo. Nada a revisar.</li>"}
+ var seen={};
+ miss.forEach(function(q){var li=document.createElement("li");li.innerHTML="<b>"+q.q+"</b><br>"+q.rv;r.appendChild(li);
+  (q.r||[]).forEach(function(id){if(seen[id])return;seen[id]=1;var l=document.createElement("li");l.innerHTML="Leitura: <a href='"+RD[id].u+"' target='_blank' rel='noopener'>"+RD[id].t+"</a>";r.appendChild(l)})});
+}
+$("go").onclick=start;$("again").onclick=start;
+</script>
+</body>
+</html>
